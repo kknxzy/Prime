@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Фуллбади, 3 дня</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тренировки">
+<style>
+:root{--bg:#f3f4f1;--card:#fff;--ink:#16191a;--mute:#6a7274;--line:#dfe2de;--acc:#1f6f5c;--accink:#fff;--done:#e4efe9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141816;--card:#1d2321;--ink:#eef1ef;--mute:#98a29f;--line:#2c3532;--acc:#5ec4a6;--accink:#0c1a15;--done:#1f302a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:560px;padding:16px 14px 40px}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:12px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-weight:600}
+.tab[aria-selected="true"]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.ex.done{background:var(--done)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.name{font-weight:600}
+.rep{color:var(--mute);font-size:14px;white-space:nowrap}
+.look{display:inline-block;margin-top:6px;color:var(--acc);font-size:14px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--acc)}
+.sets{display:flex;gap:8px;margin-top:10px}
+.set{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--mute);font:inherit;font-weight:600}
+.set[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.alts{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:999px;padding:6px 10px;font:inherit;font-size:13px}
+.chip[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--mute);font-size:13px}
+.reset{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;font:inherit}
+.reset[data-arm="1"]{background:#b3402f;color:#fff;border-color:#b3402f}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<h1>Фуллбади, 3 дня</h1>
+<p class="sub">Работай с запасом 1–2 повтора. Сделал верхнюю границу повторов во всех подходах, добавь вес. Вариант упражнения меняй раз в 4–6 недель.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="prog"><i id="bar"></i></div>
+<div id="list"></div>
+<div class="foot"><span id="count"></span><button class="reset" id="reset">Сбросить день</button></div>
+<script>
+var RAW=[
+["Жим на наклонной скамье|3|8–10|Жим гантелей на наклонной скамье;Жим в тренажёре на наклонную;Отжимания на брусьях",
+"Жим ногами|3|8–10|Гоблет-приседания;Болгарские сплит-приседания;Приседания в тренажёре Смита",
+"Тяга верхнего блока узким хватом|3|8–10|Подтягивания в гравитроне;Тяга верхнего блока широким хватом;Тяга верхнего блока обратным хватом",
+"Румынская тяга с гантелями|3|8–10|Сгибание ног лёжа;Ягодичный мост со штангой;Румынская тяга на одной ноге",
+"Махи на плечи|3|12–15|Махи в тренажёре;Махи в блоке одной рукой;Тяга штанги к подбородку широким хватом",
+"Разгибание рук с канатом|2|12–15|Разгибание с рукоятью;Французский жим с гантелью лёжа;Отжимания узким хватом",
+"Сгибание на бицепс|2|10–12|Сгибание на нижнем блоке;Сгибание гантелей сидя на наклонной скамье;Сгибание с EZ-грифом",
+"Подъём на носки|3|10–15|Подъём на носки сидя;Подъём на носки в жиме ногами;Подъём на носки на одной ноге"],
+["Тяга Т-грифа|3|6–10|Горизонтальная тяга;Тяга штанги в наклоне;Тяга гантели в упоре на скамье",
+"Жим в тренажёре на грудь|3|8–10|Жим гантелей лёжа;Жим штанги лёжа;Отжимания с утяжелением",
+"Приседания гоблет|3|8–10|Жим ногами одной ногой;Приседания в тренажёре Смита;Выпады с гантелями",
+"Сгибание ног в тренажёре|3|10–12|Сгибание ног сидя;Сгибание ног стоя в блоке;Румынская тяга на одной ноге",
+"Жим гантелей сидя на плечи|3|8–10|Жим в тренажёре на плечи;Жим Арнольда;Жим штанги стоя",
+"Тяга каната на заднюю дельту|3|12–15|Разведение гантелей в наклоне;Обратная бабочка;Тяга в блоке к лицу",
+"Скамья Скотта|3|8–10|Сгибание на нижнем блоке;Молотковые сгибания;Концентрированное сгибание",
+"Разгибание гантели из-за головы|3|8–10|Разгибание на блоке из-за головы;Французский жим лёжа;Жим узким хватом",
+"Скручивания|3|12–15|Подъём ног в висе;Скручивания в блоке;Планка"],
+["Пулловер|3|10–12|Тяга прямыми руками в блоке;Пулловер с гантелью;Пулловер в тренажёре",
+"Сведения в бабочке|3|10–12|Кроссовер;Сведения гантелей лёжа;Сведения в блоках снизу вверх",
+"Разгибание ног сидя|3|10–12|Разгибание ног в другом тренажёре;Выпады в тренажёре Смита;Болгарские сплит-приседания",
+"Гиперэкстензия|3|10–12|Ягодичный мост;Обратная гиперэкстензия;Ягодичный мост в тренажёре Смита",
+"Тяга гантели в наклоне|3|8–12|Тяга нижнего блока;Тяга в тренажёре с упором груди;Тяга одной рукой в блоке",
+"Махи на плечи в блоке|3|12–15|Махи с гантелями;Махи в тренажёре;Махи сидя с гантелями",
+"Отведения на заднюю дельту|3|12–15|Обратная бабочка;Тяга каната к лицу;Разведение гантелей лёжа на наклонной скамье",
+"Молотковые сгибания|2|10–12|Молотки с канатом;Сгибание обратным хватом;Сгибание на бицепс",
+"Шраги|2|10–12|Шраги в тренажёре;Шраги со штангой;Шраги в тренажёре Смита",
+"Подъём на носки стоя|3|12–15|Подъём на носки сидя;Подъём на носки в жиме ногами;Подъём на носки в тренажёре Смита"]
+];
+var P=RAW.map(function(d){return d.map(function(s){var a=s.split("|");return{n:a[0],s:+a[1],r:a[2],v:[a[0]].concat(a[3].split(";"))}})});
+var day=0,st={};
+try{st=JSON.parse(localStorage.getItem("wk1")||"{}")}catch(e){st={}}
+function save(){try{localStorage.setItem("wk1",JSON.stringify(st))}catch(e){}}
+function key(d,i,s){return d+"-"+i+"-"+s}
+function vk(d,i){return "v"+d+"-"+i}
+function render(){
+ var t=document.getElementById("tabs");t.innerHTML="";
+ for(var d=0;d<3;d++){(function(d){var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.setAttribute("aria-selected",d===day);b.textContent="День "+(d+1);b.onclick=function(){day=d;render()};t.appendChild(b)})(d)}
+ var L=document.getElementById("list");L.innerHTML="";var total=0,done=0;
+ P[day].forEach(function(e,i){
+  var vi=st[vk(day,i)]||0,cur=e.v[vi];
+  var c=document.createElement("div");c.className="ex";var all=true;
+  c.innerHTML='<div class="top"><span class="name"></span><span class="rep">'+e.s+' × '+e.r+'</span></div>';
+  c.querySelector(".name").textContent=cur;
+  var a=document.createElement("a");a.className="look";a.target="_blank";a.rel="noopener";
+  a.href="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(cur+" упражнение техника");
+  a.textContent="Как выглядит";c.appendChild(a);
+  var row=document.createElement("div");row.className="sets";
+  for(var s=0;s<e.s;s++){(function(s){
+   var on=!!st[key(day,i,s)];total++;if(on)done++;else all=false;
+   var b=document.createElement("button");b.className="set";b.textContent=s+1;b.setAttribute("aria-pressed",on);
+   b.setAttribute("aria-label","Подход "+(s+1));
+   b.onclick=function(){st[key(day,i,s)]=!st[key(day,i,s)];save();render()};row.appendChild(b)})(s)}
+  c.appendChild(row);
+  var al=document.createElement("div");al.className="alts";
+  e.v.forEach(function(nm,j){var b=document.createElement("button");b.className="chip";b.textContent=nm;b.setAttribute("aria-pressed",j===vi);
+   b.onclick=function(){st[vk(day,i)]=j;save();render()};al.appendChild(b)});
+  c.appendChild(al);
+  if(all)c.classList.add("done");L.appendChild(c)});
+ document.getElementById("bar").style.width=(total?done/total*100:0)+"%";
+ document.getElementById("count").textContent="Подходов: "+done+" из "+total;
+}
+var r=document.getElementById("reset"),tm;
+r.onclick=function(){
+ if(r.getAttribute("data-arm")!=="1"){r.setAttribute("data-arm","1");r.textContent="Нажми ещё раз";tm=setTimeout(function(){r.removeAttribute("data-arm");r.textContent="Сбросить день"},3000);return}
+ clearTimeout(tm);r.removeAttribute("data-arm");r.textContent="Сбросить день";
+ Object.keys(st).forEach(function(k){if(k.indexOf(day+"-")===0)delete st[k]});save();render()};
+render();
+</script>
+</body>
+</html>
